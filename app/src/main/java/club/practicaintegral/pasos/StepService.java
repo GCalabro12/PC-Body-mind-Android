@@ -21,8 +21,6 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
-import android.os.VibrationEffect;
-import android.os.Vibrator;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 
@@ -172,7 +170,6 @@ public class StepService extends Service implements SensorEventListener {
         if (text == null) return;
         if (System.currentTimeMillis() < pcUntil) return; // los avisos suenan en el PC
         playTone(cfg.optString("sound", "campana"));
-        if (goalHit) vibrate();
         final String t = text;
         handler.postDelayed(() -> speak(t), 700);
     }
@@ -190,11 +187,6 @@ public class StepService extends Service implements SensorEventListener {
             tg.startTone(tone, 400);
             handler.postDelayed(tg::release, 800);
         } catch (RuntimeException ignored) {}
-    }
-
-    private void vibrate() {
-        Vibrator v = getSystemService(Vibrator.class);
-        if (v != null) v.vibrate(VibrationEffect.createWaveform(new long[]{0, 150, 80, 150}, -1));
     }
 
     void speak(String text) {
