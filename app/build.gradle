@@ -1,5 +1,6 @@
 plugins {
     id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
 }
 
 android {
@@ -36,9 +37,16 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+
+    kotlinOptions {
+        jvmTarget = '17'
+    }
 }
 
 dependencies {
+    // Health Connect: leer los pasos que apunta Samsung Health, para verlos al lado de los nuestros
+    implementation 'androidx.health.connect:connect-client:1.1.0-alpha07'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3'
     // Entrar con Google (selector de cuentas de Android): Google no deja abrir su ventana dentro de un WebView
     // Hace falta en Android 8 a 13: el selector de Google usa androidx.activity.ComponentActivity (sin esto la app se cierra al pulsar el botón)
     implementation 'androidx.activity:activity:1.9.3'

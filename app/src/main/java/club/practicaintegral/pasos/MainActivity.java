@@ -58,6 +58,27 @@ public class MainActivity extends Activity {
     private final List<String> jsErrors = new ArrayList<>();
     private boolean loaded, problem;
     private static final int REQ_DICTAR = 42;
+    private static final int REQ_SALUD = 43;
+    // Con la app delante, cada 30 s se vuelve a mirar lo que dice Samsung Health
+    private final Runnable leerSalud = new Runnable() {
+        @Override public void run() {
+            HealthSteps.refresh(MainActivity.this);
+            handler.postDelayed(this, 30_000);
+        }
+    };
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        handler.removeCallbacks(leerSalud);
+        handler.post(leerSalud);
+    }
+
+    @Override
+    protected void onPause() {
+        handler.removeCallbacks(leerSalud);
+        super.onPause();
+    }
     private FrameLayout root;
 
     @Override
@@ -293,6 +314,7 @@ public class MainActivity extends Activity {
 
     @Override
     public void onRequestPermissionsResult(int code, String[] perms, int[] results) {
+        if (code == REQ_SALUD) { HealthSteps.refresh(this); return; }
         StepService.start(this);
         if (web != null) web.evaluateJavascript("window.nativeRefresh && window.nativeRefresh()", null);
     }
@@ -300,6 +322,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
+        if (req == REQ_SALUD) { HealthSteps.refresh(this); return; }
         if (req != REQ_DICTAR) return;
         String text = null;
         if (res == RESULT_OK && data != null) {
@@ -330,6 +353,11 @@ public class MainActivity extends Activity {
     /** Funciones que la web puede llamar con window.AndroidPasos.xxx() */
     class Bridge {
         @JavascriptInterface public String getToday() { return StepStore.todayJson(MainActivity.this); }
+
+        /** Pasos de hoy según Samsung Health: {state, steps, at}. */
+        @JavascriptInterface public String health() { return HealthSteps.json(); }
+
+        @JavascriptInterface public void healthAsk() { runOnUiThread(() -> HealthSteps.ask(MainActivity.this, REQ_SALUD)); }
 
         @JavascriptInterface public String getHistory() { return StepStore.historyJson(MainActivity.this); }
 
