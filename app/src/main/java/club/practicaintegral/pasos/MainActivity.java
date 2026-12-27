@@ -67,6 +67,29 @@ public class MainActivity extends Activity {
         }
     };
 
+    // ¿La app se está viendo? La web lo pregunta para no avisar de la vista con la app cerrada o la pantalla bloqueada
+    private volatile boolean enPantalla;
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        enPantalla = true;
+    }
+
+    @Override
+    protected void onStop() {
+        enPantalla = false;
+        super.onStop();
+    }
+
+    // Al cerrar la app del todo se apaga también el visor web: si no, seguía vivo (y hablando) junto al contador
+    @Override
+    protected void onDestroy() {
+        handler.removeCallbacksAndMessages(null);
+        if (web != null) { root.removeView(web); web.destroy(); web = null; }
+        super.onDestroy();
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
@@ -373,8 +396,8 @@ public class MainActivity extends Activity {
         /** Entrar con Google con el selector de cuentas de Android; el resultado llega a window.googleNativo(token, error). */
         @JavascriptInterface public void entrarGoogle(String clientId) {
             runOnUiThread(() -> Google.entrar(MainActivity.this, clientId, (token, error) ->
-                runOnUiThread(() -> web.evaluateJavascript("window.googleNativo && window.googleNativo("
-                    + JSONObject.quote(token) + "," + JSONObject.quote(error) + ")", null))));
+                runOnUiThread(() -> { if (web != null) web.evaluateJavascript("window.googleNativo && window.googleNativo("
+                    + JSONObject.quote(token) + "," + JSONObject.quote(error) + ")", null); })));
         }
 
         /** La web avisa cada pocos segundos de si el PC está conectado; si deja de avisar, el teléfono vuelve a hablar. */
@@ -410,6 +433,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface public boolean permissionOk() { return activityPermissionOk(); }
 
+        @JavascriptInterface public boolean visible() { return enPantalla; }
         @JavascriptInterface public boolean hasSensor() { return StepService.hasSensor; }
 
         @JavascriptInterface public boolean batteryOk() {
