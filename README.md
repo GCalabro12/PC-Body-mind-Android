@@ -8,7 +8,7 @@ App Android de [PC & Body-mind](https://gcalabro12.github.io/PC-Body-mind/) (by 
 
 ## Descargar
 
-👉 **[PC-Body-mind.apk (última versión)](https://github.com/GCalabro12/PC-Body-mind-Android/releases/latest/download/PC-Body-mind.apk)**
+👉 **[PC-Body-mind.apk (última versión)](https://github.com/GCalabro12/Amable-PC-Android/releases/latest/download/PC-Body-mind.apk)**
 
 Ábrelo en el móvil y acepta «instalar apps de origen desconocido» la primera vez. Para actualizar, descarga e instala encima: se conservan los datos.
 
